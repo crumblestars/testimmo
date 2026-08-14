@@ -1,0 +1,80 @@
+AMANOUZ GROUPEMENT MARRAKECH — dossier complet
+==============================================
+
+1) index.html  -> double-cliquez dessus : le site s'ouvre directement
+   dans votre navigateur (aucune installation, aucun serveur).
+   Tout est inclus dans ce seul fichier (React, styles, animations, pages).
+   Une connexion internet est utile pour les polices Google et les photos.
+
+2) favicon.svg -> icone du site (a garder a cote de index.html).
+
+3) code-source/ -> le projet complet et organise (identique a l'original) :
+   src/pages, src/components, src/hooks, src/services, src/lib, src/assets,
+   tailwind.config.js, vite.config.ts, package.json, index.html...
+   Pour developper : npm install puis npm run dev
+   Pour regenerer le fichier autonome : npm run build (dossier dist/)
+
+Mise a jour : couleurs de texte corrigees, numeros +212 601-951677 et +212 672-771952, WhatsApp unique (+212 672-771952), acces admin : amanouz.info@gmail.com / 12345azerty.
+Seule adaptation technique : navigation par HashRouter, indispensable pour
+que les pages fonctionnent en ouverture locale (double-clic).
+
+Pages : Accueil, Acheter, Louer, Detail bien, A propos, Contact,
+Admin (#/admin/login, #/admin/dashboard).
+
+--------------------------------------------------------------
+MISE A JOUR (aout 2026)
+--------------------------------------------------------------
+* Formulaire de contact : vrai envoi vers Supabase (table
+  contact_messages). Plus aucune fausse confirmation : le message
+  de succes n'apparait que si l'enregistrement a reellement reussi,
+  sinon une erreur claire s'affiche.
+* Adresse email : contact@amanouz.ma remplacee PARTOUT par
+  amanouz.info@gmail.com (contact, footer, page d'accueil).
+* Supabase configure : https://rtspiyhkoarkrfxcatft.supabase.co
+  avec la cle publishable fournie (voir code-source/.env.example
+  et code-source/src/lib/supabase.ts). Connexion verifiee OK.
+
+ETAPE OBLIGATOIRE (1 minute) — creer les tables :
+  1. Ouvrez https://supabase.com/dashboard -> votre projet
+  2. Menu "SQL Editor" -> "New query"
+  3. Copiez-collez tout le contenu de
+     code-source/supabase/schema.sql puis cliquez "Run"
+  4. Menu "Authentication" -> "Users" -> "Add user" :
+     amanouz.info@gmail.com / 12345azerty (cochez Auto Confirm)
+Sans cette etape, le formulaire affichera l'erreur
+"Could not find the table 'public.contact_messages'".
+
+
+--------------------------------------------------------------
+MISE A JOUR (v6) — TABLE DES ANNONCES
+--------------------------------------------------------------
+Cause du blocage : aucune table n'existait dans le projet Supabase
+(erreur "Could not find the table 'public.propertie(s)'").
+
+A FAIRE UNE SEULE FOIS (1 minute) :
+  1. https://supabase.com/dashboard -> projet rtspiyhkoarkrfxcatft
+  2. SQL Editor -> New query
+  3. Coller TOUT le contenu de code-source/supabase/schema.sql -> Run
+  4. Authentication -> Users -> Add user :
+     amanouz.info@gmail.com / 12345azerty (cocher Auto Confirm)
+
+Ce script cree :
+  * public.properties : tous les champs du formulaire d'annonce
+    (title, description, price, address, district, surface, bedrooms,
+     bathrooms, type, status, availability, featured, images[],
+     created_by -> auth.users, created_at, updated_at)
+    + contraintes CHECK (type/status/valeurs positives), index
+    (type, status, featured, availability, district, price, created_at),
+    trigger updated_at, GRANTS et policies RLS :
+      - lecture publique (site visible par tous)
+      - insertion / modification / suppression : administrateur connecte
+  * public.contact_messages (formulaire de contact)
+  * bucket de stockage "property-images" + policies (upload des photos)
+
+Cote code :
+  * src/services/propertyService.ts envoie exactement les colonnes de la
+    table, renseigne created_by avec l'administrateur connecte, verifie
+    la session avant publication et affiche des messages d'erreur clairs
+    (table manquante, session expiree, RLS).
+  * src/types/index.ts : champ created_by ajoute.
+L'authentification admin et le reste du site sont inchanges.
